@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="mb-1">My Products</h1>
+        <p class="text-muted mb-0">{{ producer.farm_name }}</p>
+    </div>
+    <div>
+        <a href="{% url 'orders:producer_orders' %}" class="btn btn-outline-success">Incoming Orders</a>
+        <a href="{% url 'products:producer_profile' %}" class="btn btn-outline-primary">Farm Profile</a>
+        <a href="{% url 'products:producer_product_create' %}" class="btn btn-success">Add Product</a>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h6 class="text-muted">Products</h6>
+                <h2>{{ products.count }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h6 class="text-muted">Active Products</h6>
+                <h2>{{ products|length }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h6 class="text-muted">Farm Status</h6>
+                <h2>{% if producer.is_active %}Active{% else %}Inactive{% endif %}</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header bg-success text-white">
+        <h5 class="mb-0">My Products</h5>
+    </div>
+    <div class="card-body">
+        {% if products %}
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Stock</th>
+                        <th>Status</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in products %}
+                    <tr>
+                        <td>{{ product.name }}</td>
+                        <td>{{ product.category.name }}</td>
+                        <td>£{{ product.price }} / {{ product.unit }}</td>
+                        <td>{{ product.stock_quantity }}</td>
+                        <td>{{ product.get_availability_status_display }}</td>
+                        <td class="text-end">
+                            <a href="{% url 'products:product_detail' product.slug %}" class="btn btn-sm btn-outline-secondary">View</a>
+                            <a href="{% url 'products:producer_product_edit' product.id %}" class="btn btn-sm btn-primary">Edit</a>
+                            <a href="{% url 'products:producer_product_delete' product.id %}" class="btn btn-sm btn-outline-danger">Delete</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="alert alert-info mb-0">
+            You have not added products yet.
+            <a href="{% url 'products:producer_product_create' %}">Add your first product</a>.
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

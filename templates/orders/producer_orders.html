@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="mb-1">Incoming Orders</h1>
+        <p class="text-muted mb-0">Accept, reject, and update customer orders for your products.</p>
+    </div>
+    <a href="{% url 'products:producer_dashboard' %}" class="btn btn-outline-success">Manage Products</a>
+</div>
+
+{% if suborders %}
+    {% for suborder in suborders %}
+    <div class="card mb-4">
+        <div class="card-header bg-success text-white d-flex justify-content-between">
+            <span>Order #{{ suborder.order.order_number }}</span>
+            <span>Delivery: {{ suborder.delivery_date|date:"M d, Y" }}</span>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4">
+                    <h6>Customer</h6>
+                    <p class="mb-1">{{ suborder.order.customer.username }}</p>
+                    <p>{{ suborder.order.delivery_address|linebreaksbr }}</p>
+                    {% if suborder.order.delivery_instructions %}
+                    <p><strong>Instructions:</strong> {{ suborder.order.delivery_instructions }}</p>
+                    {% endif %}
+                </div>
+                <div class="col-md-4">
+                    <h6>Your Items</h6>
+                    {% for item in suborder.order.items.all %}
+                        {% if item.producer_id == suborder.producer_id %}
+                        <div>{{ item.quantity }} x {{ item.product.name }} - £{{ item.subtotal }}</div>
+                        {% endif %}
+                    {% endfor %}
+                    <hr>
+                    <p><strong>Subtotal:</strong> £{{ suborder.subtotal }}</p>
+                    <p><strong>Commission:</strong> £{{ suborder.commission }}</p>
+                    <p><strong>Your payment:</strong> £{{ suborder.producer_payment }}</p>
+                </div>
+                <div class="col-md-4">
+                    <h6>Status</h6>
+                    <p>
+                        <span class="badge {% if suborder.status == 'delivered' %}bg-success{% elif suborder.status == 'cancelled' %}bg-danger{% elif suborder.status == 'confirmed' %}bg-primary{% else %}bg-warning{% endif %}">
+                            {{ suborder.get_status_display }}
+                        </span>
+                    </p>
+
+                    <form method="post" action="{% url 'orders:update_order_status' suborder.id %}">
+                        {% csrf_token %}
+                        <select name="status" class="form-select mb-2">
+                            <option value="pending" {% if suborder.status == 'pending' %}selected{% endif %}>Pending</option>
+                            <option value="confirmed" {% if suborder.status == 'confirmed' %}selected{% endif %}>Accepted</option>
+                            <option value="cancelled" {% if suborder.status == 'cancelled' %}selected{% endif %}>Rejected</option>
+                            <option value="processing" {% if suborder.status == 'processing' %}selected{% endif %}>Processing</option>
+                            <option value="delivered" {% if suborder.status == 'delivered' %}selected{% endif %}>Delivered</option>
+                        </select>
+                        <button type="submit" class="btn btn-success btn-sm">Update Status</button>
+                    </form>
+
+                    {% if suborder.status == 'pending' %}
+                    <div class="mt-2">
+                        <form method="post" action="{% url 'orders:update_order_status' suborder.id %}" class="d-inline">
+                            {% csrf_token %}
+                            <input type="hidden" name="status" value="confirmed">
+                            <button type="submit" class="btn btn-primary btn-sm">Accept</button>
+                        </form>
+                        <form method="post" action="{% url 'orders:update_order_status' suborder.id %}" class="d-inline">
+                            {% csrf_token %}
+                            <input type="hidden" name="status" value="cancelled">
+                            <button type="submit" class="btn btn-outline-danger btn-sm">Reject</button>
+                        </form>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="alert alert-info">
+        No incoming orders yet.
+    </div>
+{% endif %}
+{% endblock %}

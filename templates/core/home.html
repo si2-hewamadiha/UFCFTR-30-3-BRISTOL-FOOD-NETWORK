@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="home-hero mb-4">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-7">
+            <span class="home-eyebrow">Local food marketplace</span>
+            <h1 class="home-title">Fresh Bristol produce, directly from local producers.</h1>
+            <p class="home-copy">
+                Browse seasonal products, order from trusted local farms, and manage deliveries through one simple marketplace.
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-success btn-lg" href="{% url 'products:product_list' %}" role="button">Shop Products</a>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="home-summary-panel">
+                <h5 class="mb-3">What you can do</h5>
+                <div class="home-summary-item">
+                    <strong>Customers</strong>
+                    <span>Shop products, place orders, and track status.</span>
+                </div>
+                <div class="home-summary-item">
+                    <strong>Producers</strong>
+                    <span>Manage products and incoming orders.</span>
+                </div>
+                <div class="home-summary-item">
+                    <strong>Local impact</strong>
+                    <span>Support shorter supply chains around Bristol.</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="home-marketplace mb-4" id="home-products">
+    <div class="home-section-heading">
+        <div>
+            <span class="home-eyebrow">Browse products</span>
+            <h2>Fresh products available now</h2>
+            <p>Search, filter, and view local products directly from the landing page.</p>
+        </div>
+        <a href="{% url 'products:product_list' %}" class="btn btn-outline-success">Open Full Products Page</a>
+    </div>
+
+    <div class="home-filter-panel">
+        <form method="get" action="{% url 'home' %}#home-products" class="home-filter-form">
+            <div class="home-filter-field home-filter-search">
+                <label for="homeProductSearch">Search products</label>
+                <input type="text" name="q" id="homeProductSearch" class="form-control" placeholder="Search by product name..." value="{{ search_query }}">
+            </div>
+
+            <div class="home-filter-field">
+                <label for="homeCategoryFilter">Category</label>
+                <select name="category" id="homeCategoryFilter" class="form-select">
+                    <option value="">All Products</option>
+                    {% for category in categories %}
+                    <option value="{{ category.id }}" {% if selected_category == category.id %}selected{% endif %}>{{ category.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="home-filter-check">
+                <input class="form-check-input" type="checkbox" name="organic" id="homeOrganicFilter" {% if organic_filter %}checked{% endif %}>
+                <label class="form-check-label" for="homeOrganicFilter">Organic only</label>
+            </div>
+
+            <div class="home-filter-actions">
+                <button type="submit" class="btn btn-success">Apply Filters</button>
+                <a href="{% url 'home' %}#home-products" class="btn btn-outline-success">Clear</a>
+            </div>
+        </form>
+    </div>
+
+    {% if products %}
+    <div class="row g-3">
+        {% for product in products %}
+        <div class="col-md-6 col-xl-4">
+            <div class="home-product-card">
+                <div class="home-product-body">
+                    <div class="home-product-topline">
+                        <span>{{ product.category.name|default:"Local produce" }}</span>
+                        {% if product.organic_certified %}
+                        <span class="home-product-badge">Organic</span>
+                        {% endif %}
+                    </div>
+
+                    <h3>{{ product.name }}</h3>
+                    <p>{{ product.description|truncatewords:18 }}</p>
+
+                    <div class="home-product-meta">
+                        <strong>£{{ product.price }}</strong>
+                        <span>per {{ product.unit }}</span>
+                    </div>
+
+                    <div class="home-product-producer">
+                        From {{ product.producer.farm_name }}
+                    </div>
+
+                    {% if product.stock_quantity < 10 %}
+                    <div class="home-product-stock">Only {{ product.stock_quantity }} left</div>
+                    {% endif %}
+                </div>
+
+                <div class="home-product-actions">
+                    <a href="{% url 'products:product_detail' product.slug %}" class="btn btn-sm btn-outline-success">View Details</a>
+                    <a href="{% url 'orders:add_to_cart' product.id %}" class="btn btn-sm btn-success">Add to Cart</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="home-empty-products">
+        <h3>No products found</h3>
+        <p>Try changing your search or filter selection.</p>
+        <a href="{% url 'home' %}#home-products" class="btn btn-success">Clear Filters</a>
+    </div>
+    {% endif %}
+</section>
+
+<section class="home-pathways mb-4">
+    <div class="home-pathways-feature">
+        <span class="home-eyebrow">Fresh saver deals</span>
+        <h2>Reduce waste while saving on local food.</h2>
+        <p>Find discounted products from producers who need to sell extra stock quickly.</p>
+        <a href="{% url 'products:surplus_deals' %}" class="btn btn-success">View Fresh Saver Deals</a>
+    </div>
+
+    <div class="home-pathways-list">
+        <div class="home-pathways-heading">
+            <h2>Marketplace Tools</h2>
+            <p>Use the marketplace based on what you need today.</p>
+        </div>
+
+        <a href="{% url 'products:product_list' %}" class="home-pathway-link">
+            <strong>Shop Products</strong>
+            <span>Search local products and add items to your cart.</span>
+        </a>
+        <a href="{% url 'orders:recurring_orders' %}" class="home-pathway-link">
+            <strong>Recurring Orders</strong>
+            <span>Set up repeat purchases for favourite items.</span>
+        </a>
+        <a href="{% url 'orders:order_history' %}" class="home-pathway-link">
+            <strong>My Orders</strong>
+            <span>Check order history and current order status.</span>
+        </a>
+    </div>
+</section>
+
+<section class="home-audience-strip">
+    <div>
+        <span>Customers</span>
+        <strong>Buy fresh products from Bristol producers.</strong>
+    </div>
+    <div>
+        <span>Producers</span>
+        <strong>List products and manage incoming orders.</strong>
+    </div>
+    <div>
+        <span>Community Groups</span>
+        <strong>Plan larger food orders for organisations.</strong>
+    </div>
+</section>
+{% endblock %}

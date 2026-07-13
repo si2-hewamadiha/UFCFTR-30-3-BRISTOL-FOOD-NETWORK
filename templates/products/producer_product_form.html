@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-9">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0">{{ title }}</h4>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    {% if form.errors %}
+                    <div class="alert alert-danger">{{ form.errors }}</div>
+                    {% endif %}
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">{{ form.category.label }}</label>
+                            {{ form.category }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">{{ form.name.label }}</label>
+                            {{ form.name }}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">{{ form.description.label }}</label>
+                        {{ form.description }}
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">{{ form.price.label }}</label>
+                            {{ form.price }}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">{{ form.unit.label }}</label>
+                            {{ form.unit }}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">{{ form.stock_quantity.label }}</label>
+                            {{ form.stock_quantity }}
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">{{ form.availability_status.label }}</label>
+                            {{ form.availability_status }}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">{{ form.season_start_month.label }}</label>
+                            {{ form.season_start_month }}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">{{ form.season_end_month.label }}</label>
+                            {{ form.season_end_month }}
+                        </div>
+                    </div>
+
+                    <div class="form-check mb-3">
+                        {{ form.organic_certified }}
+                        <label class="form-check-label">{{ form.organic_certified.label }}</label>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">{{ form.allergen_info.label }}</label>
+                        {{ form.allergen_info }}
+                    </div>
+
+                    <div class="card bg-light mb-3">
+                        <div class="card-body">
+                            <h5>Fresh Saver Deal</h5>
+                            <div class="form-check mb-3">
+                                {{ form.is_surplus }}
+                                <label class="form-check-label">{{ form.is_surplus.label }}</label>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">{{ form.surplus_discount.label }}</label>
+                                    {{ form.surplus_discount }}
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">{{ form.surplus_expiry.label }}</label>
+                                    {{ form.surplus_expiry }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-success">Save Product</button>
+                    <a href="{% url 'products:producer_dashboard' %}" class="btn btn-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

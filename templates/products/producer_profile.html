@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="compact-page-shell compact-page-shell-narrow">
+    <div class="compact-page-header">
+        <div>
+            <span class="home-eyebrow">Producer</span>
+            <h1>Farm Profile</h1>
+            <p>Update the producer details customers see across the marketplace.</p>
+        </div>
+    </div>
+
+    <div class="compact-form-card">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0">Manage Farm Profile</h4>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form.as_p }}
+                    <button type="submit" class="btn btn-success">Save Profile</button>
+                    <a href="{% url 'products:producer_dashboard' %}" class="btn btn-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="compact-page-shell">
+    <div class="compact-page-header">
+        <div>
+            <span class="home-eyebrow">Account</span>
+            <h1>My Profile</h1>
+            <p>Review your account details.</p>
+        </div>
+        <a href="{% url 'accounts:edit_profile' %}" class="btn btn-success">Edit Profile</a>
+    </div>
+
+    <div class="profile-info-card">
+        <h2>Account Details</h2>
+        <div class="profile-details-grid">
+            <div>
+                <span>Username</span>
+                <strong>{{ user.username }}</strong>
+            </div>
+            <div>
+                <span>Email</span>
+                <strong>{{ user.email }}</strong>
+            </div>
+            <div>
+                <span>Postcode</span>
+                <strong>{{ user.profile.postcode|default:"Not set" }}</strong>
+            </div>
+            <div>
+                <span>Phone</span>
+                <strong>{{ user.profile.phone|default:"Not set" }}</strong>
+            </div>
+            <div>
+                <span>Account Type</span>
+                <strong>{{ user.profile.user_type|title }}</strong>
+            </div>
+            <div>
+                <span>Address</span>
+                <strong>{{ user.profile.address|default:"Not set"|linebreaksbr }}</strong>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="compact-page-shell compact-page-shell-narrow">
+    <div class="compact-page-header">
+        <div>
+            <span class="home-eyebrow">Producer account</span>
+            <h1>Register as Producer</h1>
+            <p>Create a producer account to list products and manage incoming orders.</p>
+        </div>
+    </div>
+
+    <div class="compact-form-card">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h4>Register as Producer</h4>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    {% if form.errors %}
+                        <div class="alert alert-danger">
+                            {{ form.errors }}
+                        </div>
+                    {% endif %}
+                    
+                    <div class="mb-3">
+                        <label for="id_username" class="form-label">Username</label>
+                        <input type="text" name="username" class="form-control" id="id_username" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="id_email" class="form-label">Email</label>
+                        <input type="email" name="email" class="form-control" id="id_email" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="id_farm_name" class="form-label">Farm Name</label>
+                        <input type="text" name="farm_name" class="form-control" id="id_farm_name" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="id_farm_description" class="form-label">Farm Description</label>
+                        <textarea name="farm_description" class="form-control" id="id_farm_description" rows="3"></textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="id_phone" class="form-label">Phone Number</label>
+                        <input type="text" name="phone" class="form-control" id="id_phone">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="id_password1" class="form-label">Password</label>
+                        <div class="password-field">
+                            <input type="password" name="password1" class="form-control" id="id_password1" required>
+                            <button type="button" class="password-toggle" data-password-toggle aria-label="Show password" aria-pressed="false">
+                                <span class="password-eye" aria-hidden="true"></span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="id_password2" class="form-label">Confirm Password</label>
+                        <div class="password-field">
+                            <input type="password" name="password2" class="form-control" id="id_password2" required>
+                            <button type="button" class="password-toggle" data-password-toggle aria-label="Show password" aria-pressed="false">
+                                <span class="password-eye" aria-hidden="true"></span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-success w-100">Register as Producer</button>
+                </form>
+                
+                <p class="text-center mt-3">
+                    Already have an account? <a href="{% url 'accounts:login' %}">Login here</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

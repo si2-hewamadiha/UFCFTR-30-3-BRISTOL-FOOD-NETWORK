@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="products-page-shell">
+    <div class="products-page-header">
+        <div>
+            <span class="home-eyebrow">Marketplace</span>
+            <h1>Our Products</h1>
+            <p>Browse local food from Bristol producers using search, category, and organic filters.</p>
+        </div>
+        <a href="{% url 'products:surplus_deals' %}" class="btn btn-outline-success">View Fresh Saver Deals</a>
+    </div>
+
+    <div class="products-filter-panel">
+        <form method="get" action="{% url 'products:product_list' %}" class="products-filter-form">
+            <div class="products-filter-field products-filter-search">
+                <label for="productSearch">Search products</label>
+                <input type="text" name="q" id="productSearch" class="form-control" placeholder="Search products..." value="{{ search_query }}">
+            </div>
+
+            <div class="products-filter-field">
+                <label for="categoryFilter">Category</label>
+                <select name="category" id="categoryFilter" class="form-select">
+                    <option value="">All Products</option>
+                    {% for category in categories %}
+                    <option value="{{ category.id }}" {% if selected_category == category.id %}selected{% endif %}>{{ category.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="products-filter-check">
+                <input class="form-check-input" type="checkbox" name="organic" id="organicFilter" {% if organic_filter %}checked{% endif %}>
+                <label class="form-check-label" for="organicFilter">Organic only</label>
+            </div>
+
+            <div class="products-filter-actions">
+                <button type="submit" class="btn btn-success">Apply Filters</button>
+                <a href="{% url 'products:product_list' %}" class="btn btn-outline-success">Clear</a>
+            </div>
+        </form>
+    </div>
+
+    {% if products %}
+    <div class="products-grid">
+        {% for product in products %}
+        <div class="home-product-card">
+            <div class="home-product-body">
+                <div class="home-product-topline">
+                    <span>{{ product.category.name|default:"Local produce" }}</span>
+                    <span>{{ product.get_availability_status_display }}</span>
+                </div>
+
+                <h3>{{ product.name }}</h3>
+                <p>{{ product.description|truncatewords:18 }}</p>
+
+                <div class="mb-2">
+                    {% if product.organic_certified %}
+                    <span class="badge bg-success">Organic</span>
+                    {% endif %}
+                    {% if product.availability_status == 'in_season' %}
+                    <span class="badge bg-info">In Season</span>
+                    {% endif %}
+                </div>
+
+                <div class="home-product-meta">
+                    <strong>£{{ product.price }}</strong>
+                    <span>per {{ product.unit }}</span>
+                </div>
+
+                <div class="home-product-producer">
+                    From {{ product.producer.farm_name }}
+                </div>
+
+                {% if product.stock_quantity < 10 %}
+                <div class="home-product-stock">Only {{ product.stock_quantity }} left</div>
+                {% endif %}
+            </div>
+
+            <div class="home-product-actions">
+                <a href="{% url 'products:product_detail' product.slug %}" class="btn btn-sm btn-outline-success">View Details</a>
+                <a href="{% url 'orders:add_to_cart' product.id %}" class="btn btn-sm btn-success">Add to Cart</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="home-empty-products">
+        <h3>No Products Found</h3>
+        <p>There are no products matching your criteria. Please try different filters or check back later.</p>
+        <a href="{% url 'products:product_list' %}" class="btn btn-success">Clear Filters</a>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}
